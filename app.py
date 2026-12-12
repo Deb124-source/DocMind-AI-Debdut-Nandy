@@ -9,15 +9,12 @@ from PIL import Image
 from io import BytesIO
 
 from src.ocr import OCRPredictor
-from src.document_processor import (
-    pdf_to_images,
-    predict_page
-)
+from src.document_processor import pdf_to_images, predict_page
 
 
-# ==================================================
+# =========================================================
 # PAGE CONFIGURATION
-# ==================================================
+# =========================================================
 
 st.set_page_config(
     page_title="DocuMind AI",
@@ -27,9 +24,9 @@ st.set_page_config(
 )
 
 
-# ==================================================
+# =========================================================
 # CUSTOM CSS
-# ==================================================
+# =========================================================
 
 st.markdown("""
 <style>
@@ -62,12 +59,7 @@ h1, h2, h3 {
 .hero {
     padding: 28px 30px;
     border-radius: 18px;
-    background: linear-gradient(
-        120deg,
-        #172744,
-        #17203A,
-        #25204A
-    );
+    background: linear-gradient(120deg, #172744, #17203A, #25204A);
     border: 1px solid #34415E;
     margin-bottom: 24px;
 }
@@ -97,13 +89,15 @@ h1, h2, h3 {
     background: #131D32;
     border: 1px solid #273550;
     border-radius: 14px;
-    padding: 18px;
+    padding: 20px;
     min-height: 110px;
+    overflow-wrap: anywhere;
 }
 
 .metric-label {
     color: #91A2C1;
     font-size: 12px;
+    letter-spacing: 1px;
 }
 
 .metric-value {
@@ -158,36 +152,45 @@ hr {
 """, unsafe_allow_html=True)
 
 
-# ==================================================
+# =========================================================
 # PATHS AND SESSION STATE
-# ==================================================
+# =========================================================
 
 PROJECT_DIR = Path(__file__).resolve().parent
-
 MODEL_PATH = PROJECT_DIR / "models" / "crnn_best.pth"
 
-st.session_state.setdefault("history", [])
-st.session_state.setdefault("extracted_text", "")
-st.session_state.setdefault("last_filename", "")
-st.session_state.setdefault("editor_version", 0)
-st.session_state.setdefault("navigate_workspace", False)
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+if "extracted_text" not in st.session_state:
+    st.session_state.extracted_text = ""
+
+if "last_filename" not in st.session_state:
+    st.session_state.last_filename = ""
+
+if "editor_version" not in st.session_state:
+    st.session_state.editor_version = 0
+
+if "page" not in st.session_state:
+    st.session_state.page = "Dashboard"
 
 
-# ==================================================
-# LOAD OCR MODEL
-# ==================================================
+# =========================================================
+# OCR MODEL LOADER
+# =========================================================
 
 @st.cache_resource
 def load_ocr_model(model_path):
+
     return OCRPredictor(
         model_path=str(model_path),
         num_classes=46
     )
 
 
-# ==================================================
+# =========================================================
 # SMART FIELD EXTRACTION
-# ==================================================
+# =========================================================
 
 def extract_fields(text):
 
@@ -244,16 +247,16 @@ def extract_fields(text):
     return fields
 
 
-# ==================================================
-# SIDEBAR
-# ==================================================
+# =========================================================
+# SIDEBAR NAVIGATION
+# =========================================================
 
 with st.sidebar:
 
     st.markdown(
         """
-        <h2 style='font-family:Space Grotesk'>
-            DocuMind <span style='color:#8193FF'>AI</span>
+        <h2 style="font-family:Space Grotesk">
+            DocuMind <span style="color:#8193FF">AI</span>
         </h2>
         """,
         unsafe_allow_html=True
@@ -271,13 +274,13 @@ with st.sidebar:
             "History",
             "About"
         ],
+        key="page",
         label_visibility="collapsed"
     )
 
     st.divider()
 
     st.markdown("**SYSTEM STATUS**")
-
     st.success("Application online")
 
     st.caption("OCR Engine: CRNN")
@@ -289,20 +292,14 @@ with st.sidebar:
     st.caption("DocuMind AI | Built with PyTorch")
 
 
-# ==================================================
+# =========================================================
 # MAIN HEADER
-# ==================================================
+# =========================================================
 
 st.markdown("""
 <div class="hero">
-    <div class="hero-label">
-        DOCUMENT INTELLIGENCE PLATFORM
-    </div>
-
-    <div class="hero-title">
-        Turn documents into data.
-    </div>
-
+    <div class="hero-label">DOCUMENT INTELLIGENCE PLATFORM</div>
+    <div class="hero-title">Turn documents into data.</div>
     <div class="hero-subtitle">
         Upload, process, extract and organize information
         from your documents using deep learning.
@@ -311,9 +308,9 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ==================================================
+# =========================================================
 # DASHBOARD
-# ==================================================
+# =========================================================
 
 if page == "Dashboard":
 
@@ -322,72 +319,51 @@ if page == "Dashboard":
     col1, col2, col3 = st.columns(3)
 
     with col1:
-
         st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-label">
-                DOCUMENTS PROCESSED
-            </div>
-            <div class="metric-value">
-                {len(st.session_state.history)}
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+<div class="metric-card">
+<div class="metric-label">DOCUMENTS PROCESSED</div>
+<div class="metric-value">{len(st.session_state.history)}</div>
+</div>
+""", unsafe_allow_html=True)
 
     with col2:
-
         st.markdown("""
-        <div class="metric-card">
-            <div class="metric-label">
-                OCR ENGINE
-            </div>
-            <div class="metric-value">
-                CRNN
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+<div class="metric-card">
+<div class="metric-label">OCR ENGINE</div>
+<div class="metric-value">CRNN</div>
+</div>
+""", unsafe_allow_html=True)
 
     with col3:
-
         st.markdown("""
-        <div class="metric-card">
-            <div class="metric-label">
-                CLASSIFICATION
-            </div>
-            <div class="metric-value">
-                Coming Soon
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+<div class="metric-card">
+<div class="metric-label">CLASSIFICATION</div>
+<div class="metric-value">Coming Soon</div>
+</div>
+""", unsafe_allow_html=True)
 
     st.write("")
 
     st.markdown("""
-    <div class="section-card">
-        <h3>Document Workspace</h3>
-        <p style="color:#AAB8D2">
-            Upload a document and let DocuMind AI extract
-            its text and identify useful information.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+<div class="section-card">
+<h3>Document Workspace</h3>
+<p style="color:#AAB8D2">
+Upload a document and let DocuMind AI extract
+its text and identify useful information.
+</p>
+</div>
+""", unsafe_allow_html=True)
 
-    if st.button(
-        "Open Document Workspace",
-        use_container_width=True
-    ):
-
-        st.session_state.navigate_workspace = True
+    if st.button("Open Document Workspace", use_container_width=True):
+        st.session_state.page = "Document Workspace"
         st.rerun()
 
 
-# ==================================================
+# =========================================================
 # DOCUMENT WORKSPACE
-# ==================================================
+# =========================================================
 
-elif page == "Document Workspace" or st.session_state.navigate_workspace:
-
-    st.session_state.navigate_workspace = False
+elif page == "Document Workspace":
 
     st.subheader("Document Workspace")
 
@@ -404,80 +380,70 @@ elif page == "Document Workspace" or st.session_state.navigate_workspace:
 
         st.markdown("#### Document Preview")
 
-        # PDF PROCESSING
+        try:
 
-        if filename.lower().endswith(".pdf"):
+            if filename.lower().endswith(".pdf"):
 
-            pages = pdf_to_images(file_bytes)
+                pages = pdf_to_images(file_bytes)
 
-            if not pages:
-                st.error("No pages found in this PDF.")
-                st.stop()
+                if not pages:
+                    st.error("No pages found in this PDF.")
+                    st.stop()
 
-            st.caption(
-                f"PDF contains {len(pages)} page(s)."
-            )
+                st.caption(f"PDF contains {len(pages)} page(s).")
 
-            preview_page = st.selectbox(
-                "Preview page",
-                range(len(pages)),
-                format_func=lambda x: f"Page {x + 1}"
-            )
+                preview_page = st.selectbox(
+                    "Preview page",
+                    range(len(pages)),
+                    format_func=lambda x: f"Page {x + 1}"
+                )
 
-            st.image(
-                pages[preview_page],
-                use_container_width=True
-            )
+                st.image(
+                    pages[preview_page],
+                    use_container_width=True
+                )
 
-        # IMAGE PROCESSING
+            else:
 
-        else:
+                image = Image.open(
+                    BytesIO(file_bytes)
+                ).convert("RGB")
 
-            image = Image.open(
-                BytesIO(file_bytes)
-            ).convert("RGB")
+                pages = [image]
 
-            pages = [image]
+                st.image(
+                    image,
+                    use_container_width=True
+                )
 
-            st.image(
-                image,
-                use_container_width=True
-            )
+        except Exception as error:
+
+            st.error(f"Could not open document: {error}")
+            st.stop()
 
         st.write("")
 
-        # OCR BUTTON
-
-        if st.button(
-            "Run OCR Extraction",
-            use_container_width=True
-        ):
+        if st.button("Run OCR Extraction", use_container_width=True):
 
             if not MODEL_PATH.exists():
 
-                st.error(
-                    f"Model checkpoint not found: {MODEL_PATH}"
-                )
-
+                st.error(f"Model checkpoint not found: {MODEL_PATH}")
                 st.stop()
 
             try:
 
                 with st.spinner("Loading CRNN OCR engine..."):
-
                     ocr = load_ocr_model(MODEL_PATH)
 
                 all_page_text = []
 
                 progress = st.progress(0)
-
                 status = st.empty()
 
                 for index, page_image in enumerate(pages):
 
                     status.write(
-                        f"Processing page {index + 1} "
-                        f"of {len(pages)}..."
+                        f"Processing page {index + 1} of {len(pages)}..."
                     )
 
                     lines = predict_page(
@@ -495,12 +461,9 @@ elif page == "Document Workspace" or st.session_state.navigate_workspace:
                         (index + 1) / len(pages)
                     )
 
-                extracted_text = "\n\n".join(
-                    all_page_text
-                )
+                extracted_text = "\n\n".join(all_page_text)
 
                 st.session_state.extracted_text = extracted_text
-
                 st.session_state.last_filename = filename
 
                 st.session_state.editor_version += 1
@@ -518,19 +481,15 @@ elif page == "Document Workspace" or st.session_state.navigate_workspace:
                     "pages": len(pages)
                 })
 
-                status.success(
-                    "OCR processing completed."
-                )
+                status.success("OCR processing completed.")
 
             except Exception as error:
 
-                st.error(
-                    f"OCR processing failed: {error}"
-                )
+                st.error(f"OCR processing failed: {error}")
 
-    # ==================================================
+    # =====================================================
     # EXTRACTION RESULTS
-    # ==================================================
+    # =====================================================
 
     if st.session_state.extracted_text:
 
@@ -569,26 +528,21 @@ elif page == "Document Workspace" or st.session_state.navigate_workspace:
                     else "Not detected"
                 )
 
+                card_html = f"""<div class="metric-card">
+<div class="metric-label">{html.escape(key.upper())}</div>
+<div class="metric-value" style="font-size:17px; margin-top:12px;">
+{display_value}
+</div>
+</div>"""
+
                 st.markdown(
-                    f"""
-                    <div class="metric-card"
-                         style="margin-bottom:12px">
-
-                        <div class="metric-label">
-                            {html.escape(key.upper())}
-                        </div>
-
-                        <div style="font-size:17px;margin-top:9px">
-                            {display_value}
-                        </div>
-
-                    </div>
-                    """,
+                    card_html,
                     unsafe_allow_html=True
                 )
 
         # EXPORT
 
+        st.divider()
         st.subheader("Export Results")
 
         json_data = {
@@ -624,9 +578,9 @@ elif page == "Document Workspace" or st.session_state.navigate_workspace:
             )
 
 
-# ==================================================
+# =========================================================
 # HISTORY
-# ==================================================
+# =========================================================
 
 elif page == "History":
 
@@ -634,9 +588,7 @@ elif page == "History":
 
     if not st.session_state.history:
 
-        st.info(
-            "No documents have been processed yet."
-        )
+        st.info("No documents have been processed yet.")
 
     else:
 
@@ -644,44 +596,44 @@ elif page == "History":
 
             with st.expander(item["filename"]):
 
-                st.write(
-                    f"Pages processed: {item['pages']}"
-                )
-
+                st.write(f"Pages processed: {item['pages']}")
                 st.text(item["text"][:3000])
 
 
-# ==================================================
+# =========================================================
 # ABOUT
-# ==================================================
+# =========================================================
 
 elif page == "About":
 
     st.subheader("About DocuMind AI")
 
     st.markdown("""
-    DocuMind AI is a deep learning-based document
-    intelligence application.
+DocuMind AI is a deep learning-based document intelligence application.
 
-    **Core Technologies**
+### Core Technologies
 
-    - Python
-    - PyTorch
-    - Convolutional Recurrent Neural Network
-    - Connectionist Temporal Classification
-    - OpenCV
-    - Streamlit
-    - PyMuPDF
+- Python
+- PyTorch
+- Convolutional Recurrent Neural Network
+- Connectionist Temporal Classification
+- OpenCV
+- Streamlit
+- PyMuPDF
 
-    **Current Capabilities**
+### Current Capabilities
 
-    - Document image processing
-    - PDF processing
-    - Text-line segmentation
-    - OCR inference
-    - Rule-based field extraction
-    - Structured JSON export
+- Document image processing
+- PDF processing
+- Text-line segmentation
+- OCR inference
+- Rule-based field extraction
+- Editable OCR results
+- Structured JSON export
 
-    Document classification and trained entity extraction
-    are planned for future versions.
-    """)
+### Future Improvements
+
+- Document classification
+- Improved entity extraction
+- Better document layout understanding
+""")
