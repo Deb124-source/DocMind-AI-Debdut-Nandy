@@ -179,7 +179,6 @@ st.session_state.setdefault("navigate_workspace", False)
 
 @st.cache_resource
 def load_ocr_model(model_path):
-
     return OCRPredictor(
         model_path=str(model_path),
         num_classes=46
